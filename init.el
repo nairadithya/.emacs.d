@@ -33,11 +33,14 @@
 (load-module "haskell")
 (load-module "rust")
 (load-module "markdown")
+(load-module "web")
 (load-module "agents")
+
 ;; Configuration
 (load-module "meow-config")
 (load-module "org-config")
 (load-module "help-config")
+(load-module "experiments")
 
 ;; use-package with package.el:
 (use-package meow :ensure t
@@ -63,23 +66,24 @@
   (text-mode-ispell-word-completion nil)
   (read-extended-command-predicate #'command-completion-default-include-p)
   (minibuffer-prompt-properties '(read-only t cursor-intangible t face minibuffer-prompt))
-  (save-place-mode 1) ;; Save  place your cursor was at for files.
-  (global-auto-revert-mode t)
-  (auto-save-visited-mode 1) ;; Automatically saves buffers, with a timer.
   (initial-buffer-choice 'dashboard-open)
-  ;; Settings
   (read-file-name-completion-ignore-case t)
   (read-buffer-completion-ignore-case t)
   (completion-ignore-case t)
   ;; Choose newer config over compiled/elisp
   (load-prefer-newer t)
   (use-short-answers t)
-  (backup-by-copying t)
-  ;; Flash frame (see visuals.el for the flash frame
-  (apropos-do-all t)
   (ediff-window-setup-function 'ediff-setup-windows-plain)
   (auto-save-visited-interval 30)
   (auto-save-default nil)
+  (backup-by-copying t)
+  :config
+  (save-place-mode 1) ;; Save  place your cursor was at for files.
+  (global-auto-revert-mode t)
+  (winner-mode 1)
+  (auto-save-visited-mode 1) ;; Automatically saves buffers, with a timer.
+  ;; Settings
+  ;; Flash frame (see visuals.el for the flash frame
   )
 
 (use-package transient 
@@ -98,29 +102,52 @@
   )
 
 (use-package exec-path-from-shell
-  :defer t
   :ensure t
   :init
+  (dolist (var '("DISPLAY"
+                 "WAYLAND_DISPLAY"
+                 "XDG_CURRENT_DESKTOP"
+                 "DBUS_SESSION_BUS_ADDRESS"
+                 "XDG_RUNTIME_DIR"))
+    (exec-path-from-shell-copy-env var))
   (exec-path-from-shell-initialize))
 
 (use-package dired
   :ensure nil
   :config
   (setq dired-listing-switches "-alh --group-directories-first"
-        dired-dwim-target t)
+        dired-dwim-target t
+	dired-recursive-copies t
+	dired-recursive-deletes 'top
+	dired-kill-when-opening-new-dired-buffer
+	delete-by-moving-to-trash t)
   (add-hook 'dired-mode-hook #'dired-hide-details-mode))
 
+(use-package helpful
+  :bind
+  ("C-h f" . helpful-callable)
+  ("C-h v" . helpful-variable)
+  ("C-h k" . helpful-key))
 
 (use-package compile
   :defer t
   :ensure nil
   :custom
   (compilation-always-kill t)
-  (compilation-scroll-output t)
+  (compilation-scroll-output 'first-error)
   (ansi-color-for-compilation-mode t)
+  (compilation-max-output-line-length nil) 
   :config
   (put 'compile-command 'safe-local-variable #'stringp)
-  )
+  (add-hook 'compilation-filter-hook #'ansi-color-compilation-filter)
+  (add-hook 'compilation-finish-functions
+            (lambda (buf status)
+              (when (equal status "finished\n")
+		(run-with-timer 1.5 nil
+				(lambda ()
+                                  (let ((win (get-buffer-window buf)))
+                                    (when win
+                                      (quit-window nil win)))))))))
 
 (use-package project
   :ensure nil
@@ -147,6 +174,7 @@
   (completion-pcm-leading-wildcard t)) 
 
 (use-package marginalia :ensure t :init (marginalia-mode))
+
 (use-package typst-ts-mode
   :ensure t
   :vc (:url "https://codeberg.org/meow_king/typst-ts-mode.git"))
@@ -160,7 +188,6 @@
          ("M-s l"   . consult-line)
          ("M-g i"   . consult-imenu)))
 
-(use-package embark :ensure t)
 
 (use-package consult-eglot
   :ensure t
@@ -172,9 +199,25 @@
   :ensure t
   :hook (embark-collect-mode . consult-preview-at-point-mode))
 
+(use-package embark
+  :ensure t
+  :bind ("C-." . embark-act))
+
 (use-package corfu
-  :hook (prog-mode . global-corfu-mode)
-  :defer t)
+  :init (global-corfu-mode)
+  :defer t
+  :custom
+  (corfu-auto t)
+  (corfu-auto-delay 0.2)
+  (corfu-auto-prefix 2)
+  )
+
+(use-package cape
+  :defer t
+  :init
+  (add-hook 'completion-at-point-functions #'cape-dabbrev 90)
+  (add-hook 'completion-at-point-functions #'cape-file 90)
+  (add-hook 'completion-at-point-functions #'cape-elisp-symbol 90))
 
 (use-package doom-modeline
   :ensure t
@@ -187,9 +230,14 @@
 	doom-modeline-modal-modern-icon t
 	doom-modeline-major-mode-icon t
 	doom-modeline-buffer-file-name-style 'truncate-upto-project
-  ))
+	))
 
-(use-package avy
+(use-package eat
   :ensure t
-  :bind ("M-j" . avy-goto-char-timer))
+  )
 
+(use-package jinx
+  :custom (jinx-languages "en_GB")
+  :hook (emacs-startup . global-jinx-mode)
+  :bind (("M-$" . jinx-correct)
+         ("C-M-$" . jinx-languages)))
