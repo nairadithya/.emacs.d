@@ -20,6 +20,7 @@
         (typescript "https://github.com/tree-sitter/tree-sitter-typescript" "master" "typescript/src")
         (rust "https://github.com/tree-sitter/tree-sitter-rust")
         (yaml "https://github.com/ikatyang/tree-sitter-yaml")
+	(lua "https://github.com/MunifTanjim/tree-sitter-lua")
         (typst "https://github.com/uben0/tree-sitter-typst")
         ))
 
