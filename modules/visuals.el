@@ -16,7 +16,7 @@
       initial-scratch-message nil)
 
 ;; Frame
-(setf display-line-numbers 'relative)
+(setq display-line-numbers 'relative)
 (add-to-list 'default-frame-alist '(internal-border-width . 16))
 
 ;; Theme
@@ -66,7 +66,7 @@
                             (set-face-background 'mode-line orig))))))
 
 ;; Disable line numbers in certain modes
-(dolist (mode '(org-mode-hook Info-mode-hook help-mode-hook term-mode-hook shell-mode-hook eshell-mode-hook))
+(dolist (mode '(org-mode-hook Info-mode-hook help-mode-hook term-mode-hook shell-mode-hook agent-shell-mode-hook eshell-mode-hook))
   (add-hook mode (lambda () (display-line-numbers-mode 0))))
 
 (provide 'visuals)
