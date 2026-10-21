@@ -5,6 +5,7 @@
 (require 'recentf)
 (require 'tramp)
 (require 'project)
+(require 'url-cache)
 
 (defvar my/emacs-cache-dir (expand-file-name "~/.cache/emacs/"))
 
@@ -15,7 +16,12 @@
                "auto-save-list"
                "backups"
                "locks"
-               "eln-cache"))
+               "eln-cache"
+               "url"
+               "newsticker"
+               "tree-sitter"
+               "games"
+               "transient"))
   (make-directory (expand-file-name dir my/emacs-cache-dir) t))
 
 (unless (file-directory-p my/emacs-cache-dir)
@@ -58,5 +64,23 @@
 
 (setq project-list-file
       (expand-file-name "projects" my/emacs-cache-dir))
+
+;; Other persistent state and generated data
+(setq url-cache-directory
+      (expand-file-name "url/" my/emacs-cache-dir))
+(setq newsticker-dir
+      (expand-file-name "newsticker/" my/emacs-cache-dir))
+(setq tree-sitter-langs-grammar-dir
+      (expand-file-name "tree-sitter/" my/emacs-cache-dir))
+(setq gamegrid-user-score-file-directory
+      (expand-file-name "games/" my/emacs-cache-dir))
+(setq transient-history-file
+      (expand-file-name "transient/history.el" my/emacs-cache-dir))
+(setq transient-values-file
+      (expand-file-name "transient/values.el" my/emacs-cache-dir))
+(setq bookmark-default-file
+      (expand-file-name "bookmarks" my/emacs-cache-dir))
+(setq network-security-data-file
+      (expand-file-name "network-security.data" my/emacs-cache-dir))
 
 (provide 'cache)

@@ -1,3 +1,4 @@
+;; -*- lexical-binding: t; -*-
 (defun my/help-mode-setup ()
   (variable-pitch-mode 1)
   (visual-fill-column-mode 1)

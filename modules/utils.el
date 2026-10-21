@@ -14,7 +14,7 @@
 
 (defun util-find-notes ()
   (interactive)
-  (project-switch-project org-notes-directory))
+  (consult-find org-notes-directory))
 
 (defun util-find-file-in-emacs-dir ()
   (interactive)

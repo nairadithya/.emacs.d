@@ -39,8 +39,10 @@
 ;; Configuration
 (load-module "meow-config")
 (load-module "org-config")
+(load-module "org-typst")
+(load-module "notes")
 (load-module "help-config")
-(load-module "experiments")
+
 
 ;; use-package with package.el:
 (use-package meow :ensure t
@@ -119,9 +121,10 @@
         dired-dwim-target t
 	dired-recursive-copies t
 	dired-recursive-deletes 'top
-	dired-kill-when-opening-new-dired-buffer
+	dired-kill-when-opening-new-dired-buffer t
 	delete-by-moving-to-trash t)
-  (add-hook 'dired-mode-hook #'dired-hide-details-mode))
+  (add-hook 'dired-mode-hook #'dired-hide-details-mode)
+  )
 
 (use-package helpful
   :bind
@@ -140,14 +143,7 @@
   :config
   (put 'compile-command 'safe-local-variable #'stringp)
   (add-hook 'compilation-filter-hook #'ansi-color-compilation-filter)
-  (add-hook 'compilation-finish-functions
-            (lambda (buf status)
-              (when (equal status "finished\n")
-		(run-with-timer 1.5 nil
-				(lambda ()
-                                  (let ((win (get-buffer-window buf)))
-                                    (when win
-                                      (quit-window nil win)))))))))
+  )
 
 (use-package project
   :ensure nil
@@ -241,3 +237,18 @@
   :hook (emacs-startup . global-jinx-mode)
   :bind (("M-$" . jinx-correct)
          ("C-M-$" . jinx-languages)))
+
+(use-package tempel
+  :init
+  (defun tempel-setup-capf ()
+    (setq-local completion-at-point-functions (cons #'tempel-expand completion-at-point-functions)))
+  (add-hook 'prog-mode-hook 'tempel-setup-capf)
+  (add-hook 'text-mode-hook 'tempel-setup-capf)
+  (add-hook 'org-mode-hook 'tempel-setup-capf)
+  :config
+  (setq tempel-path (expand-file-name "templates/*.tem" user-emacs-directory))
+)
+
+(use-package pdf-tools
+  :config
+  (pdf-tools-install))

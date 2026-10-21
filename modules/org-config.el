@@ -1,3 +1,4 @@
+;; -*- lexical-binding: t; -*-
 (require 'org)
 
 (defun my/org-aesthetics ()
@@ -12,6 +13,11 @@
   (set-face-attribute 'org-block nil :inherit 'fixed-pitch)
   )
 
+(defun my/org-prettify-at-bol-p (start end _match)
+  "Return t for prettification only at line start and outside src blocks."
+  (and (save-excursion (goto-char start) (bolp))
+       (not (org-in-src-block-p nil start))))
+
 (defun my/org-mode-setup ()
   (org-indent-mode)
   (auto-fill-mode 0)
@@ -20,9 +26,9 @@
   (variable-pitch-mode 1)
   (my/org-aesthetics)
   (setq org-startup-indented t)
-  ;; Prettify list bullets
-  (push '("+ " . "➤ ") prettify-symbols-alist)
-  (push '("- " . "– ") prettify-symbols-alist)
+  ;; Prettify list bullets: only at BOL, not inside src blocks
+  (setq-local prettify-symbols-compose-predicate #'my/org-prettify-at-bol-p)
+  (push '("+ " . ?➤) prettify-symbols-alist)
   (prettify-symbols-mode 1))
 
 (setq org-refile-targets
@@ -49,6 +55,21 @@
   :config
   (setq org-ellipsis " ▾"
         org-hide-emphasis-markers t)
+  (setq org-confirm-babel-evaluate nil    
+        org-babel-default-header-args
+        '((:session . "none")
+          (:results . "replace")
+          (:exports . "code")
+          (:cache . "no")
+          (:noweb . "no")
+          (:hlines . "no")
+          (:tangle . "no")))
+  (org-babel-do-load-languages
+   'org-babel-load-languages
+   '((emacs-lisp . t)
+     (shell . t)
+     (python . t)
+     ))
   :bind
   ("M-k" . org-move-item-up)
   ("M-j" . org-move-item-down)
@@ -77,7 +98,7 @@
 (setq notes-directory "~/notes/")
 
 (defvar journal-filename-format "%Y_%m_%d.org")
-(defvar journal-boilerplate-format "** %A, %e %B %Y\n*** Win\n*** Log\n*** Feelings\n*** Ideas / Insights\n*** Next Step\n")
+(defvar journal-boilerplate-format "** %A, %e %B %Y\n***Plan*** Win\n*** Log\n*** Feelings\n*** Ideas / Insights\n*** Next Step\n")
 
 (defun journal-today-filename ()
   (format-time-string journal-filename-format (current-time))
@@ -105,23 +126,7 @@
 	'(
 	  ("e" "College evaluation" entry (file+headline "~/notes/events.org" "Evaluations") "* %?\nSCHEDULED: %^T")
 	  ("i" "Quick Inbox Capture" entry (file+headline "~/notes/todo.org" "Inbox") "* %^{Enter the thing to capture:}")
-	  ("w" "Writing Idea" entry (file+headline "~/notes/todo.org" "Writing") "* %?")
-	  ;; Experiment loop capture templates (x prefix)
-	  ("xp" "Paper experiment" entry
-	   (file (lambda () (experiment--notes-path 'paper)))
-	   "* %^{Paper slug}\n:PROPERTIES:\n:EXPECT: %^{I expect this paper to claim ___}\n:END:\n\n%?")
-	  ("xw" "Draft experiment" entry
-	   (file (lambda () (experiment--notes-path 'draft)))
-	   "* %^{Draft slug}\n:PROPERTIES:\n:TAKEAWAY: %^{The one thing a reader will take away is ___}\n:END:\n\n%?")
-	  ("xs" "Spike experiment" entry
-	   (file (lambda () (experiment--notes-path 'spike)))
-	   "* %^{Spike slug} — %^{Topic}\n:PROPERTIES:\n:CAPABILITY: %^{By the end of 2 weeks, I will be able to ___}\n:END:\n\n%?")
-	  ("xo" "Social experiment" entry
-	   (file (lambda () (experiment--notes-path 'social)))
-	   "* %^{Intervention slug} — %^{Person}\n:PROPERTIES:\n:PREDICTION: %^{I will ___, and I predict it will feel ___}\n:END:\n\n%?")
-	  ("xb" "Book chapter experiment" entry
-	   (file (lambda () (experiment--notes-path 'book)))
-	   "* %^{Book} — Chapter %^{Chapter}\n:PROPERTIES:\n:CAPABILITY: %^{After this chapter, I will be able to ___}\n:END:\n\n%?"))))
+	  ("w" "Writing Idea" entry (file+headline "~/notes/todo.org" "Writing") "* %?"))))
 
 ;; AGENDA
 (setq org-agenda-custom-commands
@@ -139,6 +144,23 @@
          ((todo "PROJ" ((org-agenda-overriding-header "Active Projects")
                         (org-agenda-files '("~/notes/todo.org"))))))))
 
+
+;; citar setup
+(use-package citar
+  :custom
+  (citar-bibliography '("~/notes/final year project/final year project bibliography/final year project bibliography.bib"))
+  (org-cite-global-bibliography citar-bibliography)
+  )
+
+(setq org-preview-latex-default-process 'dvisvgm
+         org-format-latex-options
+         (list :foreground 'default
+               :background "Transparent"
+               :scale 0.5                 ; ← adjust this
+               :html-foreground "Black"
+               :html-background "Transparent"
+               :html-scale 1.0
+               :matchers '("begin" "$1" "$" "$$" "\\(" "\\[")))
 
 (provide 'org-config)
 

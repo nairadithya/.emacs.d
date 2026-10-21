@@ -1,5 +1,5 @@
 #+OPTIONS: toc:nil num:nil ^:nil
-#+TYPST_HEADER: #set page(paper: "a4", margin: (top: 2.5cm, bottom: 2.5cm, left: 3cm, right: 3cm))
+#+TYPST_HEADER: #set page(paper: "a4", margin: (top: 2.5cm, bottom: 2.5cm, left: 1cm, right: 1cm))
 #+TYPST_HEADER: #set text(font: "IBM Plex Serif", size: 11pt, fill: rgb("#1a1a1a"))
 #+TYPST_HEADER: #set par(justify: true, leading: 0.75em, spacing: 1.2em)
 #+TYPST_HEADER: #show heading.where(level: 1): it => block(above: 2em, below: 1em)[#set text(size: 1.6em, weight: 700, fill: rgb("#111111"), font: "IBM Plex Serif"); #it.body]

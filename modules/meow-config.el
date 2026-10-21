@@ -1,3 +1,4 @@
+;; -*- lexical-binding: t; -*-
 (setq meow-keypad-ctrl-meta-prefix ?G)
 (setq meow-keypad-meta-prefix ?M)
 
@@ -32,10 +33,7 @@
    '("." . find-file)
    '("o -" . dired-jump)
    '("f r" . consult-recent-file)
-
-   ;; Code
-   '("x c" . compile)
-   '("x C" . recompile)
+   '("f w" . my/website-notes-find)
 
    ;; Window Management
    '("w v" . split-window-right)
@@ -48,18 +46,25 @@
    '("w k" . windmove-up)
    '("w c" . delete-window)
 
-   ;; Utils
-   '("n b" . find-blog-post)
-   '("f P" . my/find-file-in-emacs-dir)
-   '("n f" . my/find-notes)
+   ;; Utilities
+   '("n b" . util-find-blog-post)
+   '("n f" . util-find-notes)
+   '("n t" . (lambda () (interactive) (find-file "~/notes/todo.org")))
+   '("f P" . util-find-file-in-emacs-dir)
    '("o c" . calc)
+   '("o t" . eat)
+   '("o g" . agent-shell)
 
-   ;; Org-journal
+   ;; Org-mode
    '("n j j" . journal-today-create-entry)
    '("n j s" . journal-search-entries)
+   '("n i" . org-capture)
+   '("n r" . org-refile)
    
    '("g" . (lambda () (interactive) (require 'magit) (magit-status)))
    '("?" . meow-cheatsheet))
+
+  ;; Normal State
   (meow-normal-define-key
    '("0" . meow-expand-0)
    '("9" . meow-expand-9)
@@ -112,7 +117,8 @@
    '("t" . meow-till)
    '("u" . meow-undo)
    '("U" . meow-undo-in-selection)
-   '("v" . meow-visit)
+   '("/" . consult-line)
+   '("=" . jinx-correct-word)
    '("w" . meow-mark-word)
    '("W" . meow-mark-symbol)
    '("x" . meow-line)
@@ -121,7 +127,24 @@
    '("Y" . meow-sync-grab)
    '("z" . meow-pop-selection)
    '("'" . repeat)
-   '("<escape>" . ignore)
-   ))
+   '("<escape>" . ignore))
+
+  ;; Mode-based State Definition
+   (setq meow-mode-state-list
+        '((dired-mode . motion)
+          (pdf-view-mode . motion)
+          (calibredb-search-mode . motion)
+          (messages-buffer-mode . motion)
+          (help-mode . motion)
+          (info-mode . motion)
+          (occur-mode . motion)
+          (pass-mode . motion)
+          (grep-mode . motion)
+          (compilation-mode . motion)
+          (messages-buffer-mode . motion)
+          (special-mode . motion)))
+   )
+
+
 
 (provide 'meow-config)
