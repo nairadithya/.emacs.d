@@ -2,3 +2,8 @@
 org-mode
 
 (src "#+begin_src " q n r n "#+end_src")
+
+(cv-note "#+title: " (p "Title") n
+         "#+publish_to: cv" n
+         "#+publish_kind: " (p "concept") n n
+         q)
