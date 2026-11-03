@@ -41,6 +41,7 @@
 (load-module "org-config")
 (load-module "org-typst")
 (load-module "notes")
+(load-module "notes-publish")
 (load-module "help-config")
 
 
@@ -105,13 +106,14 @@
 
 (use-package exec-path-from-shell
   :ensure t
-  :init
+  :config
+  ;; Import PATH, MANPATH and these session variables in one shell call.
   (dolist (var '("DISPLAY"
                  "WAYLAND_DISPLAY"
                  "XDG_CURRENT_DESKTOP"
                  "DBUS_SESSION_BUS_ADDRESS"
                  "XDG_RUNTIME_DIR"))
-    (exec-path-from-shell-copy-env var))
+    (add-to-list 'exec-path-from-shell-variables var))
   (exec-path-from-shell-initialize))
 
 (use-package dired
@@ -125,6 +127,8 @@
 	delete-by-moving-to-trash t)
   (add-hook 'dired-mode-hook #'dired-hide-details-mode)
   )
+
+(load-module "file-picker")
 
 (use-package helpful
   :bind
@@ -166,7 +170,8 @@
   :ensure t
   :custom
   (completion-styles '(orderless basic))
-  (completion-category-overrides '((file (styles partial-completion))))
+  (completion-category-overrides '((file (styles partial-completion))
+                                   (eglot-capf (styles orderless basic))))
   (completion-pcm-leading-wildcard t)) 
 
 (use-package marginalia :ensure t :init (marginalia-mode))
@@ -200,7 +205,13 @@
   :bind ("C-." . embark-act))
 
 (use-package corfu
-  :init (global-corfu-mode)
+  :init
+  (defun my/corfu-prose-setup ()
+    "Make automatic completion less eager in prose buffers."
+    (setq-local corfu-auto-delay 0.6
+                corfu-auto-prefix 4))
+  (add-hook 'text-mode-hook #'my/corfu-prose-setup)
+  (global-corfu-mode)
   :defer t
   :custom
   (corfu-auto t)
@@ -213,7 +224,11 @@
   :init
   (add-hook 'completion-at-point-functions #'cape-dabbrev 90)
   (add-hook 'completion-at-point-functions #'cape-file 90)
-  (add-hook 'completion-at-point-functions #'cape-elisp-symbol 90))
+  ;; Lisp symbols are useful in Elisp buffers, not in prose (e.g. Org).
+  (defun my/cape-elisp-setup ()
+    (add-hook 'completion-at-point-functions #'cape-elisp-symbol 90 t))
+  (add-hook 'emacs-lisp-mode-hook #'my/cape-elisp-setup)
+  (add-hook 'lisp-interaction-mode-hook #'my/cape-elisp-setup))
 
 (use-package doom-modeline
   :ensure t
@@ -241,10 +256,9 @@
 (use-package tempel
   :init
   (defun tempel-setup-capf ()
-    (setq-local completion-at-point-functions (cons #'tempel-expand completion-at-point-functions)))
-  (add-hook 'prog-mode-hook 'tempel-setup-capf)
-  (add-hook 'text-mode-hook 'tempel-setup-capf)
-  (add-hook 'org-mode-hook 'tempel-setup-capf)
+    (add-hook 'completion-at-point-functions #'tempel-expand nil t))
+  (add-hook 'prog-mode-hook #'tempel-setup-capf)
+  (add-hook 'text-mode-hook #'tempel-setup-capf)
   :config
   (setq tempel-path (expand-file-name "templates/*.tem" user-emacs-directory))
 )
