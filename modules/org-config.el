@@ -50,6 +50,14 @@
         ("\\.x?html?\\'" . default)))
 
 
+;; Org Babel's Scheme backend evaluates through Geiser, including non-session blocks.
+(use-package geiser-guile
+  :ensure t
+  :demand t
+  :custom
+  (geiser-guile-binary "guile")
+  (geiser-default-implementation 'guile))
+
 (use-package org
   :hook (org-mode . my/org-mode-setup)
   :config
@@ -69,14 +77,22 @@
    '((emacs-lisp . t)
      (shell . t)
      (python . t)
-     ))
+     (scheme . t)))
+  (setq org-babel-default-header-args:scheme '((:scheme . "guile")))
   :bind
-  ("M-k" . org-move-item-up)
-  ("M-j" . org-move-item-down)
-  ("M-k" . org-move-subtree-up)
-  ("M-j" . org-move-subtree-down)
-  ("C-c n a". org-agenda)
+  (("C-c n a" . org-agenda)
+   :map org-mode-map
+   ("M-k" . org-metaup)
+   ("M-j" . org-metadown))
   )
+
+;; Insert a clipboard URL using the webpage title as its description.
+;; Meow's SPC leader exposes this Org-local C-c binding as SPC m l c.
+(use-package org-cliplink
+  :ensure t
+  :after org
+  :bind (:map org-mode-map
+              ("C-c m l c" . org-cliplink)))
 
 (use-package ox-typst
   :after org
