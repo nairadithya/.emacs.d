@@ -33,7 +33,6 @@
    '("." . find-file)
    '("o -" . dired-jump)
    '("f r" . consult-recent-file)
-   '("f w" . my/website-notes-find)
 
    ;; Window Management
    '("w v" . split-window-right)
@@ -47,8 +46,11 @@
    '("w c" . delete-window)
 
    ;; Utilities
-   '("n b" . util-find-blog-post)
-   '("n f" . util-find-notes)
+   ;; Meow's leader shares C-c bindings with mode-specific-map.  Keep these
+   ;; aligned with notes.el, since meow-setup runs after that module loads.
+   '("n b" . org-roam-buffer-toggle)
+   '("n f" . org-roam-node-find)
+   '("n l" . org-roam-node-insert)
    '("n t" . (lambda () (interactive) (find-file "~/notes/todo.org")))
    '("f P" . util-find-file-in-emacs-dir)
    '("o c" . calc)
