@@ -5,7 +5,10 @@
 (define-derived-mode astro-mode web-mode "Astro")
 
 (setq auto-mode-alist
-      (append '((".*\\.astro\\'" . astro-mode) (".*\\.ts" . typescript-ts-mode)) auto-mode-alist))
+      (append '(("\\.astro\\'" . astro-mode)
+                ("\\.ts\\'" . typescript-ts-mode)
+                ("\\.tsx\\'" . tsx-ts-mode))
+              auto-mode-alist))
 
 (use-package eglot
   :ensure t

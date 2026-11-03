@@ -66,7 +66,7 @@
                             (set-face-background 'mode-line orig))))))
 
 ;; Disable line numbers in certain modes
-(dolist (mode '(org-mode-hook markdown-mode Info-mode-hook help-mode-hook term-mode-hook shell-mode-hook agent-shell-mode-hook eshell-mode-hook pdf-view-mode-hook))
+(dolist (mode '(org-mode-hook markdown-mode-hook Info-mode-hook help-mode-hook term-mode-hook shell-mode-hook agent-shell-mode-hook eshell-mode-hook pdf-view-mode-hook))
   (add-hook mode (lambda () (display-line-numbers-mode 0))))
 
 (provide 'visuals)
