@@ -1,7 +1,4 @@
 ;; -*- lexical-binding: t; -*-
-(require 'website-notes
-         (expand-file-name "website-notes.el"
-                           (file-name-directory (or load-file-name buffer-file-name))))
 (defun my/markdown-mode-setup ()
   (visual-line-mode 1)
   (variable-pitch-mode 1)
@@ -15,13 +12,9 @@
   :bind (:map markdown-mode-map
               ("C-c C-e" . markdown-do)
 	      ("C-c C-o" . markdown-follow-thing-at-point))
-  :hook ((markdown-mode . my/markdown-mode-setup)
-         (markdown-mode . my/website-notes-setup))
+  :hook (markdown-mode . my/markdown-mode-setup)
   :custom
-  (markdown-command "multimarkdown")
-  (markdown-enable-wiki-links t)
-  (markdown-wiki-link-alias-first nil)
-  (markdown-wiki-link-fontify-missing t))
+  (markdown-command "multimarkdown"))
 
 
 (provide 'markdown)
