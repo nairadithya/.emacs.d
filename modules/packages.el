@@ -9,8 +9,8 @@
 
 ;; Force ELPA packages to load before built-ins
 (package-initialize)
+;; Refresh archives explicitly with M-x package-refresh-contents when needed.
 ;; Options
-(package-refresh-contents t)
 (setq native-comp-jit-compilation t ;; Enabling Native Compilation and ignoring async reports and erros
       native-comp-async-report-warnings-errors nil)
 (unless (package-installed-p 'use-package) ;; Guard that Claude told me toadd.
