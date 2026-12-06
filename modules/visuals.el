@@ -30,8 +30,8 @@
 
 ;; Fonts — defined early, re-applied after init and after any theme load
 (defun my/setup-faces ()
-  (set-face-attribute 'default        nil :font "BlexMono Nerd Font" :height 160)
-  (set-face-attribute 'fixed-pitch    nil :font "BlexMono Nerd Font" :height 160)
+  (set-face-attribute 'default        nil :font "CaskaydiaCove Nerd Font" :height 160)
+  (set-face-attribute 'fixed-pitch    nil :font "CaskaydiaCove Nerd Font" :height 160)
   (set-face-attribute 'variable-pitch nil :font "IBM Plex Serif"     :weight 'regular))
 
 (add-hook 'server-after-make-frame-hook #'my/setup-faces)

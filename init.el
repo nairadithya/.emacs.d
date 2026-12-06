@@ -19,7 +19,7 @@
 (add-to-list 'custom-theme-load-path
              (expand-file-name "themes" user-emacs-directory))
 
-(setq emacs-theme 'ef-bio)
+(setq emacs-theme 'atlas)
 
 ;; Emacs stuff
 (load-module "cache")
