@@ -22,3 +22,226 @@ The config is broken up into modules stored in the =modules/= folder, inspired o
 2. Uses [[https://protesilaos.com/][protesilaos]]' [[https://protesilaos.com/emacs/modus-themes][modus-themes]]
 3. Uses the IBM Plex family for typography.
 4. Invests heavily in making org-mode look pretty without too many plugins. Adds centering (using =visual-fill-column-mode=) and =org-bullets=.
+
+* Emacs file picker
+=modules/file-picker.el= installs the [[https://github.com/nairadithya/filechooser][filechooser fork]] at revision
+=9ffef8e204695d493fb180c072745258672bb0ab= and ensures
+an Emacs server is available in interactive sessions. Multi-file selection
+uses Dired in a popup frame; single-file selection and Save As keep the
+package's minibuffer interface. Saving to an existing filename asks for
+confirmation instead of silently choosing a different filename.
+
+Try =M-x my/file-picker-test= inside a graphical Emacs session:
+- Mark files with =m= and unmark with =u=.
+- =RET= enters a directory or accepts the marked files or file at point.
+- =C-c C-c= accepts the marked files or file at point; =C-c C-k= cancels.
+- =C-f= changes filters.
+The test only reports the selection; it does not open or modify the files.
+
+Desktop integration is installed per-user outside this repository:
+- =~/.local/share/xdg-desktop-portal/portals/emacs.portal= advertises the
+  Emacs FileChooser backend.
+- =~/.local/share/dbus-1/services/org.gnu.Emacs.FileChooser.service= starts
+  it with =emacsclient --alternate-editor= and =filechooser-start=. If no
+  server is available, emacsclient can start a daemon. The normal Emacs
+  daemon is already enabled through =emacs.service=.
+- =~/.config/xdg-desktop-portal/portals.conf= preserves =default=hyprland;gtk=
+  and routes =org.freedesktop.impl.portal.FileChooser= to =emacs;gtk=.
+  GTK is a backend-selection fallback, not a guaranteed recovery mechanism
+  if a running Emacs hangs or fails during a request.
+- =user.js= in the Zen =g55e8vho.Default (release)= and Firefox
+  =omp3hikl.default-release= profiles sets
+  =widget.use-xdg-desktop-portal.file-picker= to =1=. Fully restart each
+  browser to apply it. Applications that bypass portals are unaffected.
+
+Loading the Emacs module does not claim the D-Bus service or restart
+portals. D-Bus activation starts the backend when needed; alternatively use
+=M-x filechooser-start=. After changing portal configuration, run
+=systemctl --user restart xdg-desktop-portal.service= when no file dialogs
+or screen-sharing sessions are in use.
+
+A public portal =OpenFile= request with multiple selection was tested:
+it displayed the Emacs picker and returned this README's =file://= URI.
+This verified the complete portal route, not browser-specific behavior.
+
+To revert the system picker, remove the explicit FileChooser entry from
+=portals.conf= and restart the portal service. To revert the browser
+preference too, remove its line from =user.js=, reset the preference in
+=about:config= (removing the line alone does not reset a saved preference),
+and restart the browser.
+
+The fork fixes Dired navigation and acceptance, keeps navigation directories
+visible under file filters, enforces folder-selection requests, encodes file
+URIs, and repairs =SaveFiles=. In =~/projects/filechooser/=, run =make test=
+for the regression suite and =make verify-portal= for isolated interactive
+D-Bus checks. Set =COMPAT= to the installed compat package directory if needed.
+The module gives the VC-installed fork precedence over an older archive copy.
+From =~/.emacs.d/=, run
+=emacs -Q --batch -l tests/file-picker-tests.el -f ert-run-tests-batch-and-exit=
+to verify package precedence and installation of the pinned revision.
+
+Application-provided choice controls and modality remain unsupported.
+Browser-specific dialogs and popup placement still need application testing.
+GTK remains available by changing the portal route; it does not automatically
+retry a failed Emacs request.
+
+* Daily writing workspace
+=modules/notes.el= configures Org-roam only for =~/notes/roam/=, with daily
+pages under =daily/YYYY-MM-DD.org=. The rebuildable database is kept in
+=~/.cache/emacs/org-roam.db=. Native Org ID lookup data is kept alongside it
+in =~/.cache/emacs/org-id-locations=, not in the configuration repository.
+The Org-roam index is limited to =~/notes/roam/=; older Org files outside
+that workspace are not migrated automatically.
+
+In Hyprland, =Super+Shift+N= toggles the =notes= special workspace. Each time
+it opens, =~/.config/hypr/scripts/toggle-notes= calls =my/notes-open-today= to
+show today's page in a dedicated =emacs-notes= frame. Hiding the workspace
+keeps the frame and buffers alive. Showing it again reuses the frame and
+returns to today, even after navigating to another note. Ordinary Emacs
+frames and the startup dashboard are left alone. Closing the notes frame
+only closes that frame; the next activation creates another one.
+
+Daily pages start with an Org ID and a date title, without journal prompts.
+Only newly initialized pages are saved by the launcher; reopening a buffer
+does not force-save unfinished writing. Normal Emacs saving behavior still
+applies. The workspace is a navigation convenience, not a privacy boundary.
+
+Within Emacs:
+- =C-c n f=: find or create a named Org-roam note.
+- =C-c n l=: insert a link to an Org-roam note.
+- =C-c n b=: toggle the Org-roam backlinks buffer.
+- =M-x org-roam-dailies-goto-date=: open a daily page by date.
+
+Daily files, their heading nodes, and aliases are hidden from the standard
+Org-roam note and link pickers, including their =M-x= commands. They remain
+in the database so links and backlinks still work. Use the daily navigation
+commands or =Super+Shift+N= rather than the named-note picker to reach them.
+
+From a capture heading or its body, =M-x my/notes-copy-subtree-to-today=
+copies that complete subtree to the end of today as a top-level entry,
+retaining its text and relative child structure, then shows the pasted
+heading in the invoking window. It saves today's note, including any
+existing unsaved writing there. The source text, save state, point and
+kill ring are unchanged; it never archives or deletes the phone-owned
+capture. Repeating the command from the capture copies it again.
+Subtrees containing Org IDs are refused to avoid duplicate identities.
+Copying within today's own note is also refused.
+
+Mobile synchronization remains a separate follow-up step. Do not give
+Orgzly write access to the whole Org-roam directory by default; its
+capture-only directory and Syncthing setup still need review.
+
+* Manual Org publication
+=modules/notes-publish.el= exports whole documents to the technical Astro
+site. Org remains authoritative; do not hand-edit the exported Markdown.
+There is no publication state or draft flag. The notes workspace is where
+writing happens; manual export creates the site's next snapshot.
+
+The 15 existing technical-site notes were migrated to same-stem Org files
+in =~/notes/roam/=, reusing the existing flow-matching note. Their Org files
+are now authoritative; the website's Markdown remains as publication
+snapshots. The old Markdown draft is a private Org note without
+=publish_to=. Existing Markdown draft flags were not removed.
+
+In an Org buffer, expand the Tempel template =cv-note= to insert the required
+publication keywords, then fill in the title and kind.
+Insert it at the start of a new note, or avoid duplicating keywords already
+present in an existing note. Optional metadata can be added separately.
+
+Opt in on each document with explicit, single-line keywords:
+#+begin_src org
+#+title: Flow Matching
+#+publish_to: cv
+#+publish_slug: flow-matching
+#+publish_kind: concept
+#+end_src
+
+Only =cv= is supported as a destination. The optional slug uses lowercase
+words/numbers separated by hyphens and determines the Markdown filename.
+By default it comes from the filename, removing a 14-digit Org-roam timestamp
+and converting underscores to hyphens.
+Keep it stable when renaming a note or changing its title. Removing the
+publication keywords stops future exports; it does not remove an existing
+public page. Saving an Org file never exports anything.
+
+From the source Org buffer:
+1. =M-x my/notes-publish-preview= writes a temporary Markdown file and opens
+   it read-only. The website is unchanged.
+2. Review the output, then return to the Org buffer.
+3. =M-x my/notes-publish-export= writes into =my/notes-publish-cv-directory=
+   (by default =~/projects/cv/src/content/notes/=). It asks before replacing
+   any files, listing the complete set and the number of replacements. It refuses
+   unsaved destination buffers and symlinks.
+4. Build/preview the Astro site separately. Neither command commits, pushes,
+   deploys, or force-saves the Org source. Export follows outgoing ID/roam links
+   recursively, but only into notes explicitly marked =publish_to: cv=. Cycles
+   and repeated references export each file once. Preview renders only the current
+   note. All reachable notes render before any writes; writes are atomic per file,
+   not a transaction across the entire batch. A disk failure may leave a partial batch.
+
+Optional site metadata:
+- =#+publish_kind:= is required: =literature=, =concept=, =experiment=, or =tbr=.
+- =#+description:= is optional for every kind. Publication dates are not used.
+- =#+publish_tags: ml world-models= supplies space-separated public tags.
+  Private Org =filetags= and heading tags are not copied to the site.
+- =#+publish_toc: true= enables the site's TOC; =false= or omission disables it.
+
+Typst equations use the same parser as previews. Export protects their bodies
+from Org's LaTeX/markup processing and converts display delimiters to the
+site's double-dollar form. No Typst prelude code or Babel evaluation is run.
+External HTTP(S)/email links export normally. File-level Org ID links become
+website wiki links only when the linked document has valid metadata and
+explicitly selects =publish_to: cv=. This checks the exact ID in Org-roam,
+including unsaved target metadata. Private, missing and heading-level IDs
+become plain text. =[[roam:Title]]= links resolve by title or alias; missing
+or private targets also become plain text. Multiple matching public targets
+stop export rather than choosing arbitrarily. Link labels need to be plain text.
+Plain-text references become links on a later re-export once their targets are
+marked public. Existing public targets are refreshed along with new targets.
+
+Source blocks export as fenced code with a language label. Stored scalar/example
+results also export as fenced code. The default is to export both code and stored
+results; explicit block export settings still apply. Export never executes Babel.
+File/image results still require support for local assets and are rejected.
+Typst equation compilation is checked by the Astro build, not by this exporter.
+
+The migration preserved two already-unresolved wiki targets as explicit
+=cv:= links, for example =[[cv:transformer][transformer]]=. These round-trip
+as website wiki references (and retain the website's missing-target warning).
+Following one opens an existing website snapshot read-only, or reports that
+it does not exist; it never invents or publishes a note. Use ordinary Org ID
+links when an actual workspace note exists.
+
+File and local-heading links, includes, setup files, macros, citations,
+Babel calls and Org export-options keywords remain unsupported. Unknown
+publication keywords and invalid metadata stop the export.
+
+The old =website-notes.el= authoring mode, JavaScript metadata helper,
+Markdown note creator, =SPC f w= picker binding and associated tests have
+been retired. Ordinary Markdown editing and export previews remain available.
+Astro's existing draft support is unchanged. Exported source is not private
+merely because it has not been deployed: committing it to a public
+repository exposes it.
+
+* Typst math previews
+=modules/org-typst.el= enables Typst equation previews by default in new Org
+buffers, not only Org-roam notes. It uses the tested revision of
+[[https://github.com/hesampakdaman/typst-overlay][typst-overlay]], installed with =package-vc=.
+
+Use native Typst math: =$x$= for inline equations and =$ x $= for display
+math. Multiline display equations use a single dollar sign on each delimiter
+line, not the website Markdown's double dollars. Equation contents remain
+Typst, not LaTeX.
+
+Moving into an equation reveals its source. Saving refreshes the previews;
+=C-c C-x C-l= refreshes manually and can enable previews in an already-open
+Org buffer. =M-x typst-overlay-mode= disables previews for the current buffer,
+and saves then leave them disabled. No idle-time refresh is configured.
+Compilation errors are reported through Flymake.
+
+SVGs are cached under =~/.cache/emacs/typst-overlays/=, separated by source
+directory, rather than alongside notes. Automatic preview setup skips
+terminal frames and installations without SVG support, the Typst compiler,
+or the Typst tree-sitter grammar. Loading this configuration does not scan
+existing Org buffers; they pick up the default when opened or when manual
+refresh is requested. Previewing does not publish or synchronize documents.
