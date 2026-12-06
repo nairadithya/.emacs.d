@@ -20,7 +20,10 @@
   ;; Keep the version tested in the flow-matching trial reproducible.
   :vc (:url "https://github.com/hesampakdaman/typst-overlay"
        :rev "5f688e903709ca7adda3e81b76cc8abc6e9c4ada")
-  :demand t)
+  :demand t
+  :custom
+  (typst-overlay-scale 0.8)
+  )
 
 (defun my/org-typst-available-p ()
   "Whether this frame and installation can display Typst previews."

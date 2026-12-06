@@ -80,6 +80,8 @@
       (expand-file-name "transient/values.el" my/emacs-cache-dir))
 (setq bookmark-default-file
       (expand-file-name "bookmarks" my/emacs-cache-dir))
+(setq org-id-locations-file
+      (expand-file-name "org-id-locations" my/emacs-cache-dir))
 (setq network-security-data-file
       (expand-file-name "network-security.data" my/emacs-cache-dir))
 

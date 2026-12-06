@@ -7,3 +7,5 @@ org-mode
          "#+publish_to: cv" n
          "#+publish_kind: " (p "concept") n n
          q)
+
+(quote "#+begin_quote " n r n "#+end_quote")
